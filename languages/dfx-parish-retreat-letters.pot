@@ -3937,3 +3937,63 @@ msgstr ""
 #: includes/class-admin.php
 msgid "Letters can only be deleted without being returned after trying to return them has failed. Return the letters by email first."
 msgstr ""
+
+#. translators: Name of the text file, inside a downloaded ZIP, that says who a letter is from and for. Keep the "00 - " prefix and the .txt extension.
+#: includes/class-letter-print.php
+msgid "00 - From and to.txt"
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "(not given)"
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "Received"
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "Files of the letter:"
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "This note was added when downloading the letter. It is not part of the letter."
+msgstr ""
+
+#. translators: Name of a downloaded ZIP file. %1$s: attendant name, %2$s: sender name.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Letter for %1$s from %2$s"
+msgstr ""
+
+#. translators: Name of a downloaded ZIP file. %s: sender name.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Letter from %s"
+msgstr ""
+
+#. translators: Name of a downloaded ZIP file when neither the attendant nor the sender is known.
+#: includes/class-letter-print.php
+msgid "Letter"
+msgstr ""
+
+#. translators: %1$d: page being prepared, %2$d: number of pages. Keep %1$d and %2$d as they are.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Preparing page %1$d of %2$d..."
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "This Word document could not be prepared for printing. You can download it and print it from your computer."
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "This Word document is too long to be printed from here. You can download it and print it from your computer."
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "Preparing the Word document for printing..."
+msgstr ""
+
+#: includes/class-letter-print.php
+msgid "Download the original document"
+msgstr ""

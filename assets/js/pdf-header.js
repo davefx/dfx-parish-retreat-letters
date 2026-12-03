@@ -90,7 +90,14 @@
 		}
 	}
 
-	async function buildAugmentedPdf( data ) {
+	/**
+	 * Build a PDF with the From/To header on page 1.
+	 *
+	 * @param {Uint8Array} srcBytes Bytes of the original PDF.
+	 * @param {Object}     data     Header text and labels (to, from, toLabel, fromLabel).
+	 * @return {Promise<Blob>}
+	 */
+	async function buildAugmentedPdf( srcBytes, data ) {
 		if ( ! window.PDFLib ) {
 			throw new Error( 'pdf-lib not loaded' );
 		}
@@ -98,8 +105,6 @@
 		var PDFDocument = PDFLib.PDFDocument;
 		var StandardFonts = PDFLib.StandardFonts;
 		var rgb = PDFLib.rgb;
-
-		var srcBytes = base64ToBytes( data.pdfBase64 );
 
 		// Load src to read metadata and embed page 1 as a Form XObject.
 		var srcDoc = await PDFDocument.load( srcBytes, { ignoreEncryption: true } );
@@ -208,6 +213,60 @@
 		return new Blob( [ outBytes ], { type: 'application/pdf' } );
 	}
 
+	function loadFrameAndPrint( blob ) {
+		var frame = getFrame();
+		if ( ! frame ) {
+			return;
+		}
+		frame.addEventListener( 'load', function onFrameLoad() {
+			frame.removeEventListener( 'load', onFrameLoad );
+			debugLog( 'iframe loaded' );
+			// The print dialog is triggered on the iframe's window, so its
+			// afterprint event fires there — not on the parent. Listen on both.
+			try {
+				if ( frame.contentWindow ) {
+					frame.contentWindow.addEventListener( 'afterprint', function () {
+						setTimeout( function () { closeIfOurPrint( 'iframe.afterprint' ); }, 100 );
+					} );
+					if ( frame.contentWindow.matchMedia ) {
+						var iframeMql = frame.contentWindow.matchMedia( 'print' );
+						var onIframeChange = function ( e ) {
+							if ( ! e.matches ) {
+								setTimeout( function () { closeIfOurPrint( 'iframe.matchMedia(print)' ); }, 100 );
+							}
+						};
+						if ( iframeMql.addEventListener ) {
+							iframeMql.addEventListener( 'change', onIframeChange );
+						} else if ( iframeMql.addListener ) {
+							iframeMql.addListener( onIframeChange );
+						}
+					}
+				}
+			} catch ( e ) {
+				debugLog( 'iframe listener registration threw: ' + e );
+			}
+			// Give the in-frame PDF viewer a moment to initialise its UI.
+			setTimeout( triggerPrint, 800 );
+		} );
+		frame.src = URL.createObjectURL( blob );
+	}
+
+	/**
+	 * Show a PDF in the page frame, print it and close the window afterwards.
+	 *
+	 * @param {Blob} blob PDF to print.
+	 */
+	function printPdfBlob( blob ) {
+		installAutoCloseListeners();
+		loadFrameAndPrint( blob );
+	}
+
+	// Shared with docx-print.js, which turns Word documents into a PDF first.
+	window.DFXPRL_PdfPrint = {
+		buildAugmentedPdf: buildAugmentedPdf,
+		printPdfBlob: printPdfBlob,
+	};
+
 	function run() {
 		var data = window.DFXPRL_PRINT_DATA;
 		if ( ! data || ! data.pdfBase64 ) {
@@ -215,45 +274,7 @@
 		}
 		installAutoCloseListeners();
 
-		function loadFrameAndPrint( blob ) {
-			var frame = getFrame();
-			if ( ! frame ) {
-				return;
-			}
-			frame.addEventListener( 'load', function onFrameLoad() {
-				frame.removeEventListener( 'load', onFrameLoad );
-				debugLog( 'iframe loaded' );
-				// The print dialog is triggered on the iframe's window, so its
-				// afterprint event fires there — not on the parent. Listen on both.
-				try {
-					if ( frame.contentWindow ) {
-						frame.contentWindow.addEventListener( 'afterprint', function () {
-							setTimeout( function () { closeIfOurPrint( 'iframe.afterprint' ); }, 100 );
-						} );
-						if ( frame.contentWindow.matchMedia ) {
-							var iframeMql = frame.contentWindow.matchMedia( 'print' );
-							var onIframeChange = function ( e ) {
-								if ( ! e.matches ) {
-									setTimeout( function () { closeIfOurPrint( 'iframe.matchMedia(print)' ); }, 100 );
-								}
-							};
-							if ( iframeMql.addEventListener ) {
-								iframeMql.addEventListener( 'change', onIframeChange );
-							} else if ( iframeMql.addListener ) {
-								iframeMql.addListener( onIframeChange );
-							}
-						}
-					}
-				} catch ( e ) {
-					debugLog( 'iframe listener registration threw: ' + e );
-				}
-				// Give the in-frame PDF viewer a moment to initialise its UI.
-				setTimeout( triggerPrint, 800 );
-			} );
-			frame.src = URL.createObjectURL( blob );
-		}
-
-		buildAugmentedPdf( data )
+		buildAugmentedPdf( base64ToBytes( data.pdfBase64 ), data )
 			.then( loadFrameAndPrint )
 			.catch( function ( err ) {
 				if ( window.console && window.console.warn ) {

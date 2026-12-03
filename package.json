@@ -1,0 +1,11 @@
+{
+  "name": "dfx-parish-retreat-letters-dev",
+  "private": true,
+  "description": "Development tools only: browser tests for printing letters. Not shipped with the plugin.",
+  "scripts": {
+    "test:js": "node --test tests/js/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

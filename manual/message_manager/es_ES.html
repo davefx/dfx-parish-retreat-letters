@@ -132,7 +132,9 @@
 <ul>
 <li>Las cartas con varias imágenes se maquetan para que ninguna imagen se parta entre dos páginas.</li>
 <li>Si la carta es un único PDF, normalmente se le añade arriba un encabezado «De/Para» para saber de quién y para quién es.</li>
-<li>Si hay varios archivos y alguno no es una imagen, se descargan todos juntos en un ZIP. Los documentos Word no se pueden mostrar en la vista de impresión: hay que descargarlos e imprimirlos aparte.</li>
+<li>Si es un único documento Word (.docx), se imprime igual: el navegador lo dibuja y le añade el mismo encabezado «De/Para», sin descargar nada. Solo si no se puede dibujar se ofrece un enlace para descargarlo.</li>
+<li>Si es un único archivo de texto (.txt), se imprime como texto, con letra de ancho fijo y dentro de un recuadro, bajo el encabezado «De/Para».</li>
+<li>Si hay varios archivos y alguno no es una imagen, o la carta es un documento Word antiguo (.doc), se descargan en un ZIP con el nombre de para quién y de quién es la carta. Dentro va también un archivo de texto que dice de quién y para quién es.</li>
 <li>Usa un navegador actual (Edge, Chrome, Firefox o Safari). Internet Explorer no está soportado y no muestra las cartas.</li>
 </ul>
 
@@ -180,7 +182,7 @@
 <p>El límite lo pone el servidor y aparece en el formulario. Hay que enviar archivos más pequeños o menos de una vez.</p>
 
 <h4>Una carta no se imprime bien.</h4>
-<p>Prueba con otro navegador actual. Si son documentos Word, descárgalos e imprímelos aparte. Si la carta trae varios archivos y alguno no es una imagen, se descargan en un ZIP.</p>
+<p>Prueba con otro navegador actual. Si un documento Word no se puede dibujar, la página de impresión ofrece un enlace para descargarlo: imprímelo desde tu ordenador. Si la carta trae varios archivos y alguno no es una imagen, se descargan en un ZIP.</p>
 
 <h4>No me aparece el botón Mensaje de invitación.</h4>
 <p>Solo aparece si el gestor del retiro ha escrito una plantilla de solicitud.</p>

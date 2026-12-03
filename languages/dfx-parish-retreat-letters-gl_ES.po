@@ -3596,3 +3596,63 @@ msgstr "Devolver as cartas pendentes por correo electrónico (%d)"
 #: includes/class-admin.php
 msgid "Letters can only be deleted without being returned after trying to return them has failed. Return the letters by email first."
 msgstr "Só se poden eliminar cartas sen devolvelas despois de intentar devolvelas sen éxito. Devolve primeiro as cartas por correo electrónico."
+
+#. translators: Name of the text file, inside a downloaded ZIP, that says who a letter is from and for. Keep the "00 - " prefix and the .txt extension.
+#: includes/class-letter-print.php
+msgid "00 - From and to.txt"
+msgstr "00 - De e para.txt"
+
+#: includes/class-letter-print.php
+msgid "(not given)"
+msgstr "(non indicado)"
+
+#: includes/class-letter-print.php
+msgid "Received"
+msgstr "Recibida"
+
+#: includes/class-letter-print.php
+msgid "Files of the letter:"
+msgstr "Ficheiros da carta:"
+
+#: includes/class-letter-print.php
+msgid "This note was added when downloading the letter. It is not part of the letter."
+msgstr "Esta nota engadiuse ao descargar a carta. Non forma parte da carta."
+
+#. translators: Name of a downloaded ZIP file. %1$s: attendant name, %2$s: sender name.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Letter for %1$s from %2$s"
+msgstr "Carta para %1$s de %2$s"
+
+#. translators: Name of a downloaded ZIP file. %s: sender name.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Letter from %s"
+msgstr "Carta de %s"
+
+#. translators: Name of a downloaded ZIP file when neither the attendant nor the sender is known.
+#: includes/class-letter-print.php
+msgid "Letter"
+msgstr "Carta"
+
+#. translators: %1$d: page being prepared, %2$d: number of pages. Keep %1$d and %2$d as they are.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Preparing page %1$d of %2$d..."
+msgstr "Preparando a páxina %1$d de %2$d..."
+
+#: includes/class-letter-print.php
+msgid "This Word document could not be prepared for printing. You can download it and print it from your computer."
+msgstr "Non se puido preparar este documento de Word para imprimilo. Pode descargalo e imprimilo desde o seu ordenador."
+
+#: includes/class-letter-print.php
+msgid "This Word document is too long to be printed from here. You can download it and print it from your computer."
+msgstr "Este documento de Word é demasiado longo para imprimilo desde aquí. Pode descargalo e imprimilo desde o seu ordenador."
+
+#: includes/class-letter-print.php
+msgid "Preparing the Word document for printing..."
+msgstr "Preparando o documento de Word para imprimir..."
+
+#: includes/class-letter-print.php
+msgid "Download the original document"
+msgstr "Descargar o documento orixinal"

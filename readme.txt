@@ -3,7 +3,7 @@ Contributors: davefx
 Tags: parish, retreat, letters, confidential, GDPR
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 26.11.23.1
+Stable tag: 26.12.3
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -196,6 +196,14 @@ By default it is generated automatically and stored in the WordPress database (`
 Yes. The best place is [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/dfx-parish-retreat-letters/), so the translation reaches every site as a language pack. A `.pot` translation template is also included in the `languages/` directory.
 
 ## Changelog
+
+### 26.12.3
+
+- New: letters sent as a single Word document (.docx) are printed directly, without downloading anything. The browser draws the document with office-open-xml-viewer and prints it like PDF letters, with the From/To header and the first page reduced inside a frame. The letter never leaves the browser. Only when the document cannot be drawn, or has more than 30 pages, is a button offered to download the original.
+- New: letters sent as a single text file (.txt) are printed as text, in a monospaced typeface inside a frame, with the From/To header above and outside it. Text files saved by old versions of Windows Notepad keep their accents.
+- New: ZIP files downloaded with the files of a letter are named after who the letter is for and who it is from, and carry a text file saying who it is from and for, the retreat, when it arrived and its files, so a lost printout can be matched again. Old Word documents (.doc) are downloaded this way.
+- Fix: downloading the files of a letter as a ZIP failed with a server error on the print page.
+- Credits: office-open-xml-viewer 0.91.0 (MIT, https://github.com/yukiyokotani/office-open-xml-viewer) and the Carlito and Caladea fonts (SIL Open Font License) are included to print Word documents.
 
 ### 26.11.23.1
 

@@ -267,7 +267,9 @@
 <ul>
 <li>Les lettres contenant plusieurs images sont mises en page pour qu’aucune image ne soit coupée entre deux pages.</li>
 <li>Si la lettre est un PDF unique, un entête « De/À » est normalement ajouté en haut pour savoir de qui elle vient et à qui elle est destinée.</li>
-<li>S’il y a plusieurs fichiers et que l’un d’eux n’est pas une image, ils sont tous téléchargés ensemble dans un ZIP. Les documents Word ne peuvent pas s’afficher dans l’aperçu d’impression : il faut les télécharger et les imprimer séparément.</li>
+<li>S’il s’agit d’un seul document Word (.docx), il est imprimé de la même façon : le navigateur le dessine et y ajoute le même entête « De/À », sans rien télécharger. Ce n’est que s’il ne peut pas être dessiné qu’un lien pour le télécharger est proposé.</li>
+<li>S’il s’agit d’un seul fichier texte (.txt), il est imprimé comme du texte, en police à chasse fixe et dans un cadre, sous l’entête « De/À ».</li>
+<li>S’il y a plusieurs fichiers et que l’un d’eux n’est pas une image, ou si la lettre est un ancien document Word (.doc), ils sont téléchargés dans un ZIP portant le nom du destinataire et de l’expéditeur. À l’intérieur se trouve aussi un fichier texte qui indique de qui elle vient et à qui elle est destinée.</li>
 <li>Utilisez un navigateur récent (Edge, Chrome, Firefox ou Safari). Internet Explorer n’est pas pris en charge et n’affiche pas les lettres.</li>
 </ul>
 

@@ -234,6 +234,7 @@ class DFXPRL {
 		 * The class responsible for returning letters to their senders.
 		 */
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-letter-return.php';
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-letter-print.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-form-languages.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-translator.php';
 
@@ -1663,21 +1664,43 @@ class DFXPRL {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- URL parameter for debug/testing
 		$fallback_mode = isset( $_GET['fallback'] ) ? sanitize_text_field( wp_unslash( $_GET['fallback'] ) ) : '';
 
+		// The original files, in a ZIP with a note saying who the letter is from and for.
+		// Offered by the Word print page only when the document cannot be drawn.
+		if ( 'download' === $fallback_mode && $message->message_type === 'file' && ! empty( $files ) ) {
+			$this->serve_files_as_zip( $files, $file_model, $message );
+			return;
+		}
+
 		if ( $message->message_type === 'file' && count( $files ) === 1 ) {
 			if ( $fallback_mode === 'raw' ) {
 				// Serve the raw PDF embedded in a minimal HTML page with print and close.
 				$this->serve_pdf_printable( $files[0], $file_model );
-			} elseif ( $files[0]->file_type === 'application/pdf' ) {
-				if ( $fallback_mode === 'header' ) {
-					$this->render_print_header_only( $message, $files[0], $file_model );
-				} elseif ( DFXPRL_GlobalSettings::get_instance()->is_pdf_header_enabled() ) {
-					$this->serve_pdf_with_client_header( $files[0], $file_model, $message );
-				} else {
-					// PDF header feature disabled — serve raw PDF in a minimal auto-print page.
-					$this->serve_pdf_printable( $files[0], $file_model );
-				}
-			} else {
-				$this->serve_file_directly( $files[0], $file_model );
+				return;
+			}
+
+			switch ( DFXPRL_LetterPrint::print_mode_for_single_file( $files[0]->file_type ) ) {
+				case 'pdf':
+					if ( $fallback_mode === 'header' ) {
+						$this->render_print_header_only( $message, $files[0], $file_model );
+					} elseif ( DFXPRL_GlobalSettings::get_instance()->is_pdf_header_enabled() ) {
+						$this->serve_pdf_with_client_header( $files[0], $file_model, $message );
+					} else {
+						// PDF header feature disabled — serve raw PDF in a minimal auto-print page.
+						$this->serve_pdf_printable( $files[0], $file_model );
+					}
+					break;
+				case 'docx':
+					$this->serve_docx_printable( $files[0], $file_model, $message );
+					break;
+				case 'text':
+					$this->serve_text_printable( $files[0], $file_model, $message );
+					break;
+				case 'download':
+					// Old .doc files and other documents the browser cannot draw.
+					$this->serve_files_as_zip( $files, $file_model, $message );
+					break;
+				default:
+					$this->serve_file_directly( $files[0], $file_model );
 			}
 			return;
 		}
@@ -2050,6 +2073,181 @@ class DFXPRL {
 	}
 
 	/**
+	 * Name and surnames of the attendant a letter is for.
+	 *
+	 * @since 26.12.3
+	 * @param object $message Message object (with attendant_name and attendant_surnames).
+	 * @return string
+	 */
+	private function get_letter_recipient_text( $message ) {
+		return trim( ( $message->attendant_name ?? '' ) . ' ' . ( $message->attendant_surnames ?? '' ) );
+	}
+
+	/**
+	 * Serve a Word (.docx) letter to be drawn and printed in the browser.
+	 *
+	 * docx-print.js draws the pages with office-open-xml-viewer, turns them
+	 * into a PDF and prints it like PDF letters, with the From/To header when
+	 * enabled. Nothing is downloaded: the original can only be downloaded, as
+	 * a ZIP with the From/To note, when the document cannot be drawn.
+	 *
+	 * @since 26.12.3
+	 * @param object             $file       File object.
+	 * @param DFXPRL_MessageFile $file_model File model instance.
+	 * @param object             $message    Message object.
+	 */
+	private function serve_docx_printable( $file, $file_model, $message ) {
+		// Internet Explorer is unsupported — abort before decrypting/serving the letter.
+		if ( $this->is_internet_explorer() ) {
+			$this->render_unsupported_browser_page();
+			return; // render_unsupported_browser_page() exits.
+		}
+
+		$decrypted_file = $file_model->get_decrypted_file( $file->id );
+		if ( ! $decrypted_file ) {
+			wp_die( esc_html__( 'File not found.', 'dfx-parish-retreat-letters' ) );
+		}
+
+		// One-time link to download the original, shown only if the document cannot be drawn.
+		$download_token = wp_generate_password( 32, false );
+		set_transient( 'dfxprl_print_token_' . $download_token, $message->id, 15 * MINUTE_IN_SECONDS );
+		$download_url = home_url( '/print/' . $download_token . '?fallback=download' );
+
+		$font_faces = array();
+		foreach ( array( 'Carlito', 'Caladea' ) as $family ) {
+			foreach ( array( 'Regular' => array( 'normal', 'normal' ), 'Bold' => array( 'bold', 'normal' ), 'Italic' => array( 'normal', 'italic' ), 'BoldItalic' => array( 'bold', 'italic' ) ) as $face => $style ) {
+				$font_faces[] = array(
+					'family' => $family,
+					'url'    => DFXPRL_PLUGIN_URL . 'assets/fonts/' . $family . '-' . $face . '.woff2',
+					'weight' => $style[0],
+					'style'  => $style[1],
+				);
+			}
+		}
+
+		$print_data = array(
+			'docxBase64' => base64_encode( $decrypted_file['content'] ),
+			'viewerUrl'  => DFXPRL_PLUGIN_URL . 'assets/vendor/ooxml/docx.js?ver=' . DFXPRL_VERSION,
+			'fontFaces'  => $font_faces,
+			'header'     => DFXPRL_GlobalSettings::get_instance()->is_pdf_header_enabled(),
+			'to'         => $this->get_letter_recipient_text( $message ),
+			'from'       => $message->sender_name ?? '',
+			'toLabel'    => __( 'To', 'dfx-parish-retreat-letters' ),
+			'fromLabel'  => __( 'From', 'dfx-parish-retreat-letters' ),
+			'maxPages'   => 30,
+			'i18n'       => array(
+				/* translators: %1$d: page being prepared, %2$d: number of pages. Keep %1$d and %2$d as they are. */
+				'preparingPage' => __( 'Preparing page %1$d of %2$d...', 'dfx-parish-retreat-letters' ),
+				'failed'        => __( 'This Word document could not be prepared for printing. You can download it and print it from your computer.', 'dfx-parish-retreat-letters' ),
+				'tooLong'       => __( 'This Word document is too long to be printed from here. You can download it and print it from your computer.', 'dfx-parish-retreat-letters' ),
+			),
+		);
+		unset( $decrypted_file['content'] );
+
+		// Escape `</` so a stray `</script>` inside JSON-encoded user text can't break out.
+		$print_data_json = str_replace( '</', '<\/', wp_json_encode( $print_data ) );
+
+		$pdf_lib_url    = DFXPRL_PLUGIN_URL . 'assets/vendor/pdf-lib.min.js?ver=' . DFXPRL_VERSION;
+		$pdf_header_url = DFXPRL_PLUGIN_URL . 'assets/js/pdf-header.js?ver=' . DFXPRL_VERSION;
+		$docx_print_url = DFXPRL_PLUGIN_URL . 'assets/js/docx-print.js?ver=' . DFXPRL_VERSION;
+		?>
+		<!DOCTYPE html>
+		<html <?php language_attributes(); ?>>
+		<head>
+			<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title><?php esc_html_e( 'Print Message', 'dfx-parish-retreat-letters' ); ?></title>
+			<style>
+				html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2327; }
+				#dfxprl-pdf-frame { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; visibility: hidden; }
+				body.dfxprl-ready #dfxprl-pdf-frame { visibility: visible; }
+				#dfxprl-docx-status, #dfxprl-docx-error { max-width: 36em; margin: 3em auto; padding: 0 1em; font-size: 16px; line-height: 1.5; }
+				#dfxprl-docx-error a { display: inline-block; margin-top: .5em; padding: .5em 1em; background: #2271b1; color: #fff; border-radius: 3px; text-decoration: none; }
+			</style>
+		</head>
+		<body>
+			<p id="dfxprl-docx-status"><?php esc_html_e( 'Preparing the Word document for printing...', 'dfx-parish-retreat-letters' ); ?></p>
+			<div id="dfxprl-docx-error" hidden>
+				<p class="dfxprl-docx-error-text"></p>
+				<a href="<?php echo esc_url( $download_url ); ?>"><?php esc_html_e( 'Download the original document', 'dfx-parish-retreat-letters' ); ?></a>
+			</div>
+			<iframe id="dfxprl-pdf-frame" title="<?php esc_attr_e( 'Print Message', 'dfx-parish-retreat-letters' ); ?>"></iframe>
+			<script>
+				window.DFXPRL_PRINT_DATA = <?php echo $print_data_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded above with `</` neutralized. ?>;
+			</script>
+			<script src="<?php echo esc_url( $pdf_lib_url ); ?>"></script>
+			<script src="<?php echo esc_url( $pdf_header_url ); ?>"></script>
+			<script type="module" src="<?php echo esc_url( $docx_print_url ); ?>"></script>
+		</body>
+		</html>
+		<?php
+		exit;
+	}
+
+	/**
+	 * Print a plain text (.txt) letter as text: monospaced, inside a frame,
+	 * under a From/To header that is clearly not part of the letter.
+	 *
+	 * @since 26.12.3
+	 * @param object             $file       File object.
+	 * @param DFXPRL_MessageFile $file_model File model instance.
+	 * @param object             $message    Message object.
+	 */
+	private function serve_text_printable( $file, $file_model, $message ) {
+		// Internet Explorer is unsupported — abort before decrypting/serving the letter.
+		if ( $this->is_internet_explorer() ) {
+			$this->render_unsupported_browser_page();
+			return; // render_unsupported_browser_page() exits.
+		}
+
+		$decrypted_file = $file_model->get_decrypted_file( $file->id );
+		if ( ! $decrypted_file ) {
+			wp_die( esc_html__( 'File not found.', 'dfx-parish-retreat-letters' ) );
+		}
+		$text = DFXPRL_LetterPrint::decode_text( $decrypted_file['content'] );
+		unset( $decrypted_file['content'] );
+
+		$to_text   = $this->get_letter_recipient_text( $message );
+		$from_text = $message->sender_name ?? '';
+
+		// Auto-print and auto-close, as on the other print pages.
+		$this->enqueue_print_page_assets();
+		?>
+		<!DOCTYPE html>
+		<html <?php language_attributes(); ?>>
+		<head>
+			<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title><?php esc_html_e( 'Print Message', 'dfx-parish-retreat-letters' ); ?></title>
+			<style>
+				@page { margin: 12mm 12mm 14mm 15mm; }
+				html, body { margin: 0; padding: 0; background: #fff; }
+				body { padding: 12px 16px; }
+				/* Same look as the header added to PDF and Word letters: outside the letter, above its frame. */
+				.dfxprl-letter-header { font-family: Helvetica, Arial, sans-serif; font-weight: bold; font-size: 10pt; line-height: 14pt; color: #333; margin: 0 0 8pt; display: grid; grid-template-columns: max-content 1fr; column-gap: .4em; }
+				.dfxprl-letter-text { border: 0.5pt solid #b3b3b3; padding: 10mm 12mm; margin: 0; font-family: "Courier New", Courier, "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 11pt; line-height: 1.35; color: #000; white-space: pre-wrap; overflow-wrap: anywhere; }
+			</style>
+		</head>
+		<body>
+			<?php if ( '' !== $to_text || '' !== $from_text ) : ?>
+				<div class="dfxprl-letter-header">
+					<?php if ( '' !== $to_text ) : ?>
+						<span><?php echo esc_html__( 'To', 'dfx-parish-retreat-letters' ) . ':'; ?></span><span><?php echo esc_html( $to_text ); ?></span>
+					<?php endif; ?>
+					<?php if ( '' !== $from_text ) : ?>
+						<span><?php echo esc_html__( 'From', 'dfx-parish-retreat-letters' ) . ':'; ?></span><span><?php echo esc_html( $from_text ); ?></span>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+			<pre class="dfxprl-letter-text"><?php echo esc_html( $text ); ?></pre>
+			<?php wp_print_scripts( array( 'dfxprl-print-page' ) ); ?>
+		</body>
+		</html>
+		<?php
+		exit;
+	}
+
+	/**
 	 * Serve multiple files as a ZIP download.
 	 *
 	 * @since 1.2.2
@@ -2061,6 +2259,12 @@ class DFXPRL {
 		// Check if ZipArchive class is available
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			wp_die( esc_html__( 'ZIP functionality is not available on this server.', 'dfx-parish-retreat-letters' ) );
+		}
+
+		// wp_tempnam() and WP_Filesystem() live in wp-admin/includes/file.php,
+		// which WordPress does not load on the /print/ pages.
+		if ( ! function_exists( 'wp_tempnam' ) || ! function_exists( 'WP_Filesystem' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
 		// Create a temporary file for the ZIP
@@ -2078,14 +2282,25 @@ class DFXPRL {
 		}
 
 		// Add each file to the ZIP
+		$filenames = array();
 		foreach ( $files as $file ) {
 			$decrypted_file = $file_model->get_decrypted_file( $file->id );
 			if ( $decrypted_file ) {
 				// Sanitize filename for ZIP
 				$safe_filename = sanitize_file_name( $decrypted_file['filename'] );
 				$zip->addFromString( $safe_filename, $decrypted_file['content'] );
+				$filenames[] = $safe_filename;
 			}
 		}
+
+		// A note saying who the letter is from and for, so a lost printout can be matched again.
+		$to_text      = $this->get_letter_recipient_text( $message );
+		$retreat      = ! empty( $message->retreat_id ) ? ( new DFXPRL_Retreat() )->get( $message->retreat_id ) : null;
+		$retreat_name = $retreat && ! empty( $retreat->name ) ? $retreat->name : '';
+		$zip->addFromString(
+			DFXPRL_LetterPrint::note_filename(),
+			DFXPRL_LetterPrint::build_from_to_note( $to_text, $message->sender_name ?? '', $retreat_name, $message->submitted_at ?? '', $filenames )
+		);
 
 		$zip->close();
 
@@ -2097,26 +2312,18 @@ class DFXPRL {
 			wp_die( esc_html__( 'Failed to generate ZIP file.', 'dfx-parish-retreat-letters' ) );
 		}
 
-		// Generate a safe filename for the ZIP
-		$zip_filename = 'message-files';
-		if ( ! empty( $message->sender_name ) ) {
-			$sender_safe = sanitize_file_name( $message->sender_name );
-			$zip_filename = "message-files-{$sender_safe}";
-		}
-		$zip_filename .= '.zip';
+		// Name the ZIP after who the letter is for and from
+		$zip_filename = DFXPRL_LetterPrint::build_zip_filename( $to_text, $message->sender_name ?? '' );
 
 		// Send headers for ZIP download
 		header( 'Content-Type: application/zip' );
-		header( 'Content-Disposition: attachment; filename="' . $zip_filename . '"' );
+		header( 'Content-Disposition: ' . DFXPRL_LetterPrint::content_disposition( $zip_filename ) );
 		header( 'Content-Length: ' . filesize( $temp_zip_path ) );
 		header( 'Cache-Control: private, no-cache, no-store, must-revalidate' );
 		header( 'Pragma: no-cache' );
 		header( 'Expires: 0' );
 
 		// Output the ZIP file using WP_Filesystem
-		if ( ! function_exists( 'WP_Filesystem' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
 		WP_Filesystem();
 		global $wp_filesystem;
 		

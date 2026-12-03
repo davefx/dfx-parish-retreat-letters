@@ -3596,3 +3596,63 @@ msgstr "Itzuli zain dauden gutunak e-postaz (%d)"
 #: includes/class-admin.php
 msgid "Letters can only be deleted without being returned after trying to return them has failed. Return the letters by email first."
 msgstr "Gutunak itzuli gabe ezabatzeko, lehenik itzultzen saiatu behar da eta huts egin behar du. Itzuli lehenik gutunak e-postaz."
+
+#. translators: Name of the text file, inside a downloaded ZIP, that says who a letter is from and for. Keep the "00 - " prefix and the .txt extension.
+#: includes/class-letter-print.php
+msgid "00 - From and to.txt"
+msgstr "00 - Nork eta norentzat.txt"
+
+#: includes/class-letter-print.php
+msgid "(not given)"
+msgstr "(adierazi gabe)"
+
+#: includes/class-letter-print.php
+msgid "Received"
+msgstr "Jasoa"
+
+#: includes/class-letter-print.php
+msgid "Files of the letter:"
+msgstr "Gutunaren fitxategiak:"
+
+#: includes/class-letter-print.php
+msgid "This note was added when downloading the letter. It is not part of the letter."
+msgstr "Ohar hau gutuna deskargatzean gehitu da. Ez da gutunaren parte."
+
+#. translators: Name of a downloaded ZIP file. %1$s: attendant name, %2$s: sender name.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Letter for %1$s from %2$s"
+msgstr "%1$s(r)entzako gutuna, %2$s(r)ena"
+
+#. translators: Name of a downloaded ZIP file. %s: sender name.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Letter from %s"
+msgstr "%s(r)en gutuna"
+
+#. translators: Name of a downloaded ZIP file when neither the attendant nor the sender is known.
+#: includes/class-letter-print.php
+msgid "Letter"
+msgstr "Gutuna"
+
+#. translators: %1$d: page being prepared, %2$d: number of pages. Keep %1$d and %2$d as they are.
+#: includes/class-letter-print.php
+#, php-format
+msgid "Preparing page %1$d of %2$d..."
+msgstr "%2$d orritik %1$d.a prestatzen..."
+
+#: includes/class-letter-print.php
+msgid "This Word document could not be prepared for printing. You can download it and print it from your computer."
+msgstr "Ezin izan da Word dokumentu hau inprimatzeko prestatu. Deskargatu eta zure ordenagailutik inprima dezakezu."
+
+#: includes/class-letter-print.php
+msgid "This Word document is too long to be printed from here. You can download it and print it from your computer."
+msgstr "Word dokumentu hau luzeegia da hemendik inprimatzeko. Deskargatu eta zure ordenagailutik inprima dezakezu."
+
+#: includes/class-letter-print.php
+msgid "Preparing the Word document for printing..."
+msgstr "Word dokumentua inprimatzeko prestatzen..."
+
+#: includes/class-letter-print.php
+msgid "Download the original document"
+msgstr "Deskargatu jatorrizko dokumentua"
