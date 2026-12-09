@@ -767,18 +767,19 @@ class ComprehensiveInfrastructureTest extends TestCase {
         $sourceContent = file_get_contents($print_css_file);
         $this->assertNotFalse($sourceContent, 'Should be able to read the print page CSS file');
         
+        // The sheet margins (26 mm top + bottom, from print-sheet.css) come off every height.
         // Test 1: Verify first image (second child) container has correct min-height
         // User discovered the first image is actually the second child in the parent div
-        $this->assertStringContainsString('min-height: calc(100vh - 200px);', $sourceContent,
+        $this->assertStringContainsString('min-height: calc(100vh - 26mm - 200px);', $sourceContent,
             'First image container min-height should be calc(100vh - 200px) to fit below To/From header');
         
         // Test 2: Verify first image container has correct max-height
-        $this->assertStringContainsString('max-height: calc(100vh - 200px);', $sourceContent,
+        $this->assertStringContainsString('max-height: calc(100vh - 26mm - 200px);', $sourceContent,
             'First image container max-height should be calc(100vh - 200px) to fit below To/From header');
         
         // Test 3: Verify first image element has correct max-height
         // Should be calc(100vh - 150px) after the fix, not the old calc(100vh - 100px)
-        $this->assertStringContainsString('max-height: calc(100vh - 150px);', $sourceContent,
+        $this->assertStringContainsString('max-height: calc(100vh - 26mm - 150px);', $sourceContent,
             'First image element max-height should be calc(100vh - 150px) to fit below To/From header');
         
         // Test 4: Verify the comment was updated to reflect the To/From header
@@ -792,18 +793,18 @@ class ComprehensiveInfrastructureTest extends TestCase {
         // Test 6: Verify subsequent images use full page height (unchanged behavior)
         $this->assertStringContainsString('.file-content.multi-image:not(:nth-child(2))', $sourceContent,
             'CSS should have styling for subsequent images using :not(:nth-child(2))');
-        $this->assertStringContainsString('max-height: 100vh;', $sourceContent,
-            'Subsequent images should use full viewport height');
+        $this->assertStringContainsString('max-height: calc(100vh - 26mm);', $sourceContent,
+            'Subsequent images should use the whole sheet inside its margins (print-sheet.css)');
         
         // Test 7: Extract and validate the actual numeric value for min-height and max-height (should be 200px)
-        preg_match('/\.file-content\.multi-image:nth-child\(2\)[^}]*min-height:\s*calc\(100vh\s*-\s*(\d+)px\)/s', $sourceContent, $minHeightMatches);
+        preg_match('/\.file-content\.multi-image:nth-child\(2\)[^}]*min-height:\s*calc\(100vh\s*-\s*26mm\s*-\s*(\d+)px\)/s', $sourceContent, $minHeightMatches);
         if (!empty($minHeightMatches[1])) {
             $minHeightOffset = (int)$minHeightMatches[1];
             $this->assertEquals(200, $minHeightOffset, 
                 'First image container min-height offset should be 200px to account for To/From header');
         }
         
-        preg_match('/\.file-content\.multi-image:nth-child\(2\)[^}]*max-height:\s*calc\(100vh\s*-\s*(\d+)px\)/s', $sourceContent, $maxHeightMatches);
+        preg_match('/\.file-content\.multi-image:nth-child\(2\)[^}]*max-height:\s*calc\(100vh\s*-\s*26mm\s*-\s*(\d+)px\)/s', $sourceContent, $maxHeightMatches);
         if (!empty($maxHeightMatches[1])) {
             $maxHeightOffset = (int)$maxHeightMatches[1];
             $this->assertEquals(200, $maxHeightOffset, 
@@ -813,7 +814,7 @@ class ComprehensiveInfrastructureTest extends TestCase {
         }
         
         // Test 8: Verify the image element max-height value
-        preg_match('/\.file-content\.multi-image:nth-child\(2\)\s+\.file-image\s*\{[^}]*max-height:\s*calc\(100vh\s*-\s*(\d+)px\)/s', $sourceContent, $imageMaxHeightMatches);
+        preg_match('/\.file-content\.multi-image:nth-child\(2\)\s+\.file-image\s*\{[^}]*max-height:\s*calc\(100vh\s*-\s*26mm\s*-\s*(\d+)px\)/s', $sourceContent, $imageMaxHeightMatches);
         if (!empty($imageMaxHeightMatches[1])) {
             $imageMaxHeightOffset = (int)$imageMaxHeightMatches[1];
             $this->assertEquals(150, $imageMaxHeightOffset, 

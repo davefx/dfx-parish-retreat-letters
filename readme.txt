@@ -3,7 +3,7 @@ Contributors: davefx
 Tags: parish, retreat, letters, confidential, GDPR
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 26.12.9
+Stable tag: 26.12.9.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -196,6 +196,10 @@ By default it is generated automatically and stored in the WordPress database (`
 Yes. The best place is [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/dfx-parish-retreat-letters/), so the translation reaches every site as a language pack. A `.pot` translation template is also included in the `languages/` directory.
 
 ## Changelog
+
+### 26.12.9.1
+
+- Fix: printed text letters, text files (.txt) and letters with several pictures no longer carry the page title, the address of the print page and the date that Firefox, and Chrome unless told otherwise, print around the sheet. The letter keeps its margins on every sheet, and the frame of a long text file is closed and reopened on each one. Each picture of a letter with several pictures fits on its own sheet inside the margins.
 
 ### 26.12.9
 

@@ -1,0 +1,35 @@
+/**
+ * Sheet margins for the HTML print pages.
+ *
+ * Browsers print the tab title, the address of the page and the date in the
+ * page margins: Firefox always, Chrome unless "Headers and footers" is
+ * unticked. With no page margins there is no room for them, so the margins
+ * are made by the body instead, repeated on every sheet (box-decoration-break),
+ * and boxes split across sheets are closed and reopened on each one.
+ *
+ * @package DFXPRL
+ * @since 26.12.9.1
+ */
+
+@page { margin: 0; }
+
+@media print {
+	html {
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	body {
+		margin: 0 !important;
+		padding: 12mm 12mm 14mm 15mm !important;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
+	.dfxprl-letter-text,
+	.file-content,
+	.file-text {
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+}

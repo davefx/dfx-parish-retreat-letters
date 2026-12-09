@@ -207,6 +207,25 @@ class LetterPrintTest extends \PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( 'esc_html( $text )', $page );
 	}
 
+	public function test_html_print_pages_leave_no_room_for_the_browser_title_address_and_date() {
+		// Browsers print the tab title, the address and the date in the page margins
+		// (Firefox always, Chrome by default). The shared sheet removes the page margins
+		// and makes them with the body instead, so every HTML print page must print it.
+		$file = 'includes/class-dfx-parish-retreat-letters.php';
+		foreach ( array( 'serve_text_printable', 'render_print_page', 'render_print_header_only' ) as $method ) {
+			$page = $this->get_method_source( $file, $method );
+			$this->assertMatchesRegularExpression( "/wp_print_styles\\( array\\([^)]*'dfxprl-print-sheet'/", $page, $method );
+			$this->assertDoesNotMatchRegularExpression( '/@page\s*\{\s*margin:\s*[1-9]/', $page, $method );
+		}
+		$assets = $this->get_method_source( $file, 'enqueue_print_page_assets' );
+		$this->assertStringContainsString( "'dfxprl-print-sheet'", $assets );
+		$this->assertStringContainsString( "assets/css/print-sheet.css'", $assets );
+
+		$sheet = file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/print-sheet.css' );
+		$this->assertMatchesRegularExpression( '/@page\s*\{\s*margin:\s*0;/', $sheet );
+		$this->assertStringContainsString( 'box-decoration-break: clone;', $sheet );
+	}
+
 	public function test_vendored_viewer_and_fonts_are_shipped() {
 		$root = dirname( __DIR__, 2 );
 		$this->assertFileExists( $root . '/assets/vendor/ooxml/docx.js' );

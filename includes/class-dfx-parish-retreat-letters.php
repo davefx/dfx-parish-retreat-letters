@@ -2000,6 +2000,8 @@ class DFXPRL {
 			}
 		}
 
+		// Registers the shared sheet margins printed below.
+		$this->enqueue_print_page_assets();
 		?>
 		<!DOCTYPE html>
 		<html <?php language_attributes(); ?>>
@@ -2007,6 +2009,7 @@ class DFXPRL {
 			<meta charset="<?php bloginfo( 'charset' ); ?>">
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<title><?php esc_html_e( 'Print Message', 'dfx-parish-retreat-letters' ); ?></title>
+			<?php wp_print_styles( array( 'dfxprl-print-sheet' ) ); ?>
 			<script>
 			(function() {
 				var pdfHref = null;
@@ -2305,8 +2308,8 @@ class DFXPRL {
 			<meta charset="utf-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<title><?php esc_html_e( 'Print Message', 'dfx-parish-retreat-letters' ); ?></title>
+			<?php wp_print_styles( array( 'dfxprl-print-sheet' ) ); ?>
 			<style>
-				@page { margin: 12mm 12mm 14mm 15mm; }
 				html, body { margin: 0; padding: 0; background: #fff; }
 				body { padding: 12px 16px; }
 				/* Same look as the header added to PDF and Word letters: outside the letter, above its frame. */
@@ -2495,7 +2498,7 @@ class DFXPRL {
 			<?php
 			// Only print our own stylesheet — never the full global queue, which
 			// other plugins may have enqueued into.
-			wp_print_styles( array( 'dfxprl-print-page' ) );
+			wp_print_styles( array( 'dfxprl-print-page', 'dfxprl-print-sheet' ) );
 			?>
 		</head>
 		<body>
@@ -2674,6 +2677,15 @@ class DFXPRL {
 		wp_enqueue_style(
 			'dfxprl-print-page',
 			DFXPRL_PLUGIN_URL . 'assets/css/print-page.css',
+			array(),
+			DFXPRL_VERSION
+		);
+
+		// Sheet margins shared by every HTML print page: no page margins, so the
+		// browser has no room to print the tab title, the address and the date.
+		wp_register_style(
+			'dfxprl-print-sheet',
+			DFXPRL_PLUGIN_URL . 'assets/css/print-sheet.css',
 			array(),
 			DFXPRL_VERSION
 		);
