@@ -5,3 +5,7 @@
   (`test-data/document/shapes-with-text.docx`, https://github.com/apache/poi), Apache License 2.0.
 - `roto.docx`: the first 3000 bytes of `carta-dos-paginas.docx`, a broken file.
 - `carta-dos-paginas.pdf`: `carta-dos-paginas.docx` converted to PDF with LibreOffice.
+- `foto-vertical.jpg`, `dibujo-horizontal.png`: portrait and landscape pictures drawn for these tests (with Pillow).
+- `foto-girada.jpg`: a 1200×900 picture with EXIF Orientation 6 ("rotate 90° clockwise"), as phones save
+  photos taken upright; it must be printed portrait.
+- `rota.jpg`: a JPEG header followed by text, a broken picture.

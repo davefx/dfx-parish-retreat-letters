@@ -37,12 +37,13 @@ class DFXPRL_LetterPrint {
 	 * - pdf:      PDF with the From/To header added in the browser.
 	 * - docx:     Word document drawn in the browser, then printed like a PDF.
 	 * - text:     text file printed in a monospaced box under the From/To header.
-	 * - direct:   image served as it is.
+	 * - image:    JPEG, PNG or GIF picture put on a page in the browser, then printed like a PDF.
+	 * - direct:   other pictures, served as they are.
 	 * - download: anything else (old .doc files…) is downloaded as a ZIP with the From/To note.
 	 *
 	 * @since 26.12.3
 	 * @param string $mime_type MIME type of the file.
-	 * @return string One of pdf, docx, text, direct, download.
+	 * @return string One of pdf, docx, text, image, direct, download.
 	 */
 	public static function print_mode_for_single_file( $mime_type ) {
 		$mime_type = strtolower( trim( (string) $mime_type ) );
@@ -55,6 +56,9 @@ class DFXPRL_LetterPrint {
 		}
 		if ( 'text/plain' === $mime_type ) {
 			return 'text';
+		}
+		if ( in_array( $mime_type, array( 'image/jpeg', 'image/png', 'image/gif' ), true ) ) {
+			return 'image';
 		}
 		if ( 0 === strpos( $mime_type, 'image/' ) ) {
 			return 'direct';

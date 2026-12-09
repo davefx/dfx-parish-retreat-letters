@@ -3656,3 +3656,15 @@ msgstr "Préparation du document Word pour l'impression..."
 #: includes/class-letter-print.php
 msgid "Download the original document"
 msgstr "Télécharger le document original"
+
+#: includes/class-dfx-parish-retreat-letters.php
+msgid "Preparing the picture for printing..."
+msgstr "Préparation de l'image pour l'impression..."
+
+#: includes/class-dfx-parish-retreat-letters.php
+msgid "This picture could not be prepared for printing. You can download it and print it from your computer."
+msgstr "Cette image n'a pas pu être préparée pour l'impression. Vous pouvez la télécharger et l'imprimer depuis votre ordinateur."
+
+#: includes/class-dfx-parish-retreat-letters.php
+msgid "Download the original picture"
+msgstr "Télécharger l'image originale"

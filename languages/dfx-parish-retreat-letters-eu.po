@@ -3656,3 +3656,15 @@ msgstr "Word dokumentua inprimatzeko prestatzen..."
 #: includes/class-letter-print.php
 msgid "Download the original document"
 msgstr "Deskargatu jatorrizko dokumentua"
+
+#: includes/class-dfx-parish-retreat-letters.php
+msgid "Preparing the picture for printing..."
+msgstr "Irudia inprimatzeko prestatzen..."
+
+#: includes/class-dfx-parish-retreat-letters.php
+msgid "This picture could not be prepared for printing. You can download it and print it from your computer."
+msgstr "Ezin izan da irudi hau inprimatzeko prestatu. Deskargatu eta zure ordenagailutik inprima dezakezu."
+
+#: includes/class-dfx-parish-retreat-letters.php
+msgid "Download the original picture"
+msgstr "Deskargatu jatorrizko irudia"

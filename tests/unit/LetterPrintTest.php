@@ -46,8 +46,12 @@ class LetterPrintTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( 'docx', DFXPRL_LetterPrint::print_mode_for_single_file( 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ) );
 		$this->assertSame( 'text', DFXPRL_LetterPrint::print_mode_for_single_file( 'text/plain' ) );
 		$this->assertSame( 'download', DFXPRL_LetterPrint::print_mode_for_single_file( 'application/msword' ) );
-		$this->assertSame( 'direct', DFXPRL_LetterPrint::print_mode_for_single_file( 'image/jpeg' ) );
-		$this->assertSame( 'direct', DFXPRL_LetterPrint::print_mode_for_single_file( 'image/png' ) );
+		$this->assertSame( 'image', DFXPRL_LetterPrint::print_mode_for_single_file( 'image/jpeg' ) );
+		$this->assertSame( 'image', DFXPRL_LetterPrint::print_mode_for_single_file( 'image/png' ) );
+		$this->assertSame( 'image', DFXPRL_LetterPrint::print_mode_for_single_file( 'image/gif' ) );
+		$this->assertSame( 'image', DFXPRL_LetterPrint::print_mode_for_single_file( 'IMAGE/JPEG' ) );
+		// Kinds of picture that every browser cannot draw are still served as they are
+		$this->assertSame( 'direct', DFXPRL_LetterPrint::print_mode_for_single_file( 'image/heic' ) );
 		$this->assertSame( 'download', DFXPRL_LetterPrint::print_mode_for_single_file( 'application/octet-stream' ) );
 		$this->assertSame( 'download', DFXPRL_LetterPrint::print_mode_for_single_file( '' ) );
 	}
@@ -150,6 +154,7 @@ class LetterPrintTest extends \PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( 'DFXPRL_LetterPrint::print_mode_for_single_file( $files[0]->file_type )', $handler );
 		$this->assertStringContainsString( '$this->serve_docx_printable( $files[0], $file_model, $message );', $handler );
 		$this->assertStringContainsString( '$this->serve_text_printable( $files[0], $file_model, $message );', $handler );
+		$this->assertStringContainsString( '$this->serve_image_printable( $files[0], $file_model, $message );', $handler );
 		// The original can always be downloaded as a ZIP with the From/To note
 		$this->assertStringContainsString( "'download' === \$fallback_mode", $handler );
 		$this->assertStringContainsString( '$this->serve_files_as_zip( $files, $file_model, $message );', $handler );
@@ -181,6 +186,18 @@ class LetterPrintTest extends \PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( 'assets/vendor/pdf-lib.min.js', $page );
 		$this->assertStringContainsString( "?fallback=download'", $page );
 		$this->assertStringContainsString( 'is_pdf_header_enabled()', $page );
+	}
+
+	public function test_picture_page_prints_like_pdf_letters_and_offers_the_original_only_on_failure() {
+		$page = $this->get_method_source( 'includes/class-dfx-parish-retreat-letters.php', 'serve_image_printable' );
+		$this->assertStringContainsString( 'assets/js/image-print.js', $page );
+		$this->assertStringContainsString( 'assets/js/pdf-header.js', $page );
+		$this->assertStringContainsString( 'assets/vendor/pdf-lib.min.js', $page );
+		$this->assertStringContainsString( "?fallback=download'", $page );
+		$this->assertStringContainsString( 'is_pdf_header_enabled()', $page );
+		$this->assertStringContainsString( "'imageType'", $page );
+		$this->assertStringContainsString( 'is_internet_explorer()', $page );
+		$this->assertFileExists( dirname( __DIR__, 2 ) . '/assets/js/image-print.js' );
 	}
 
 	public function test_text_page_uses_a_monospaced_box_under_the_header() {

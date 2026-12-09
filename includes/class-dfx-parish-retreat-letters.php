@@ -1695,6 +1695,9 @@ class DFXPRL {
 				case 'text':
 					$this->serve_text_printable( $files[0], $file_model, $message );
 					break;
+				case 'image':
+					$this->serve_image_printable( $files[0], $file_model, $message );
+					break;
 				case 'download':
 					// Old .doc files and other documents the browser cannot draw.
 					$this->serve_files_as_zip( $files, $file_model, $message );
@@ -2178,6 +2181,89 @@ class DFXPRL {
 			<script src="<?php echo esc_url( $pdf_lib_url ); ?>"></script>
 			<script src="<?php echo esc_url( $pdf_header_url ); ?>"></script>
 			<script type="module" src="<?php echo esc_url( $docx_print_url ); ?>"></script>
+		</body>
+		</html>
+		<?php
+		exit;
+	}
+
+	/**
+	 * Serve a letter that is a single picture, to be printed like PDF letters.
+	 *
+	 * image-print.js puts the picture on an A4 page and prints it with the
+	 * From/To header when enabled. The original can only be downloaded, as a
+	 * ZIP with the From/To note, when the picture cannot be drawn.
+	 *
+	 * @since 26.12.9
+	 * @param object             $file       File object.
+	 * @param DFXPRL_MessageFile $file_model File model instance.
+	 * @param object             $message    Message object.
+	 */
+	private function serve_image_printable( $file, $file_model, $message ) {
+		// Internet Explorer is unsupported — abort before decrypting/serving the letter.
+		if ( $this->is_internet_explorer() ) {
+			$this->render_unsupported_browser_page();
+			return; // render_unsupported_browser_page() exits.
+		}
+
+		$decrypted_file = $file_model->get_decrypted_file( $file->id );
+		if ( ! $decrypted_file ) {
+			wp_die( esc_html__( 'File not found.', 'dfx-parish-retreat-letters' ) );
+		}
+
+		// One-time link to download the original, shown only if the picture cannot be drawn.
+		$download_token = wp_generate_password( 32, false );
+		set_transient( 'dfxprl_print_token_' . $download_token, $message->id, 15 * MINUTE_IN_SECONDS );
+		$download_url = home_url( '/print/' . $download_token . '?fallback=download' );
+
+		$print_data = array(
+			'imageBase64' => base64_encode( $decrypted_file['content'] ),
+			'imageType'   => strtolower( $file->file_type ),
+			'header'      => DFXPRL_GlobalSettings::get_instance()->is_pdf_header_enabled(),
+			'to'          => $this->get_letter_recipient_text( $message ),
+			'from'        => $message->sender_name ?? '',
+			'toLabel'     => __( 'To', 'dfx-parish-retreat-letters' ),
+			'fromLabel'   => __( 'From', 'dfx-parish-retreat-letters' ),
+			'i18n'        => array(
+				'failed' => __( 'This picture could not be prepared for printing. You can download it and print it from your computer.', 'dfx-parish-retreat-letters' ),
+			),
+		);
+		unset( $decrypted_file['content'] );
+
+		// Escape `</` so a stray `</script>` inside JSON-encoded user text can't break out.
+		$print_data_json = str_replace( '</', '<\/', wp_json_encode( $print_data ) );
+
+		$pdf_lib_url     = DFXPRL_PLUGIN_URL . 'assets/vendor/pdf-lib.min.js?ver=' . DFXPRL_VERSION;
+		$pdf_header_url  = DFXPRL_PLUGIN_URL . 'assets/js/pdf-header.js?ver=' . DFXPRL_VERSION;
+		$image_print_url = DFXPRL_PLUGIN_URL . 'assets/js/image-print.js?ver=' . DFXPRL_VERSION;
+		?>
+		<!DOCTYPE html>
+		<html <?php language_attributes(); ?>>
+		<head>
+			<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title><?php esc_html_e( 'Print Message', 'dfx-parish-retreat-letters' ); ?></title>
+			<style>
+				html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d2327; }
+				#dfxprl-pdf-frame { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; visibility: hidden; }
+				body.dfxprl-ready #dfxprl-pdf-frame { visibility: visible; }
+				#dfxprl-docx-status, #dfxprl-docx-error { max-width: 36em; margin: 3em auto; padding: 0 1em; font-size: 16px; line-height: 1.5; }
+				#dfxprl-docx-error a { display: inline-block; margin-top: .5em; padding: .5em 1em; background: #2271b1; color: #fff; border-radius: 3px; text-decoration: none; }
+			</style>
+		</head>
+		<body>
+			<p id="dfxprl-docx-status"><?php esc_html_e( 'Preparing the picture for printing...', 'dfx-parish-retreat-letters' ); ?></p>
+			<div id="dfxprl-docx-error" hidden>
+				<p class="dfxprl-docx-error-text"></p>
+				<a href="<?php echo esc_url( $download_url ); ?>"><?php esc_html_e( 'Download the original picture', 'dfx-parish-retreat-letters' ); ?></a>
+			</div>
+			<iframe id="dfxprl-pdf-frame" title="<?php esc_attr_e( 'Print Message', 'dfx-parish-retreat-letters' ); ?>"></iframe>
+			<script>
+				window.DFXPRL_PRINT_DATA = <?php echo $print_data_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded above with `</` neutralized. ?>;
+			</script>
+			<script src="<?php echo esc_url( $pdf_lib_url ); ?>"></script>
+			<script src="<?php echo esc_url( $pdf_header_url ); ?>"></script>
+			<script type="module" src="<?php echo esc_url( $image_print_url ); ?>"></script>
 		</body>
 		</html>
 		<?php

@@ -35,7 +35,7 @@ function setStatus( text ) {
 	}
 }
 
-function showError( message ) {
+export function showError( message ) {
 	const status = document.getElementById( 'dfxprl-docx-status' );
 	if ( status ) {
 		status.hidden = true;

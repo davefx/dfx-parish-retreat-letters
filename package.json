@@ -3,7 +3,8 @@
   "private": true,
   "description": "Development tools only: browser tests for printing letters. Not shipped with the plugin.",
   "scripts": {
-    "test:js": "node --test tests/js/*.test.mjs"
+    "test:js": "node --test tests/js/*.test.mjs",
+    "test:js:firefox": "BROWSER=firefox node --test tests/js/*.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.2"
