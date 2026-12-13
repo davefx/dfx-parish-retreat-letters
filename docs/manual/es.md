@@ -7,7 +7,7 @@ translation: en.md
 
 # DFX Cartas de retiros parroquiales: el manual
 
-En muchos retiros parroquiales hay un momento que nadie que lo haya vivido olvida: la noche en que cada asistente recibe un montón de cartas de la gente que le quiere. Su mujer, sus padres, sus hijos, el amigo que le invitó... Reunir esas cartas era un lío de sobres que pasan de mano en mano, llamadas, correos con adjuntos perdidos en la bandeja de entrada de alguien y mucha buena voluntad. Este plugin se encarga de eso.
+En muchos retiros parroquiales hay un momento en el que cada asistente recibe cartas de las personas que le quieren. Reunir esas cartas era un lío de sobres que pasan de mano en mano, llamadas, correos con adjuntos perdidos en la bandeja de entrada de alguien y mucha buena voluntad. Este plugin se encarga de eso.
 
 Cada asistente tiene un enlace privado. Quien quiera escribirle lo abre, escribe la carta (o adjunta una foto, un PDF o un documento de Word) y la envía. La carta se guarda cifrada y nadie puede leerla en pantalla: el equipo solo ve quién la manda y cuándo, y la imprime cuando llega el momento. Todo lo demás (los permisos del equipo, el historial de contactos, devolver las cartas cuando alguien no va, limpiar cuando el retiro termina) gira alrededor de esa idea.
 
@@ -244,7 +244,7 @@ También puedes cambiar muchos valores sin abrir la ficha: pulsa en la celda, c�
 
 ### Añadir o editar un asistente
 
-**Añadir nuevo asistente**, encima de la lista, o **Editar** en la fila de un asistente, abren su ficha. El nombre, los apellidos y la fecha de nacimiento son obligatorios, igual que el nombre y el teléfono del contacto de emergencia. El contacto de emergencia suele ser la persona que recibe el enlace para las cartas (la mujer del asistente, un padre...). La ficha incluye también quién le invita, las incompatibilidades, las notas, los campos personalizados y el número de **Cartas físicas recibidas**.
+**Añadir nuevo asistente**, encima de la lista, o **Editar** en la fila de un asistente, abren su ficha. El nombre, los apellidos y la fecha de nacimiento son obligatorios, igual que el nombre y el teléfono del contacto de emergencia. El contacto de emergencia suele ser la persona que recibe el enlace para las cartas (un familiar cercano). La ficha incluye también quién le invita, las incompatibilidades, las notas, los campos personalizados y el número de **Cartas físicas recibidas**.
 
 ![La ficha de un asistente, con sus datos, el contacto de emergencia, los campos personalizados, el número de cartas en papel, el enlace a sus cartas y su historial de contactos](images/es/attendant-edit.png)
 
@@ -264,7 +264,7 @@ La forma más cómoda de mandarlo es el botón **Mensaje de invitación**: la pl
 
 ### Historial de contactos
 
-Pedir cartas es hacer muchas llamadas: «Llamé a su mujer el martes, pasará el enlace a sus hermanos», «No contesta, volver a llamar el jueves». El historial de contactos es donde el equipo lo apunta, para que nadie llame dos veces a la misma familia y nadie se quede sin llamada. Ábrelo desde la columna **Historial de contactos** de la lista o desde la ficha.
+Pedir cartas es hacer muchas llamadas: «Llamé a su familia el martes, pasarán el enlace a los demás», «No contesta, volver a llamar el jueves». El historial de contactos es donde el equipo lo apunta, para que nadie llame dos veces a la misma familia y nadie se quede sin llamada. Ábrelo desde la columna **Historial de contactos** de la lista o desde la ficha.
 
 ![El historial de contactos de Javier Morales, con dos entradas de dos personas del equipo](images/es/contact-log.png)
 

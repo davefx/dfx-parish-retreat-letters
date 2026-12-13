@@ -7,7 +7,7 @@ translation: es.md
 
 # DFX Parish Retreat Letters: the manual
 
-In many parish retreats there is a moment that nobody who has lived it forgets: the evening when each attendant receives a bundle of letters from the people who love them. Their wife, their parents, their children, the friend who invited them... Collecting those letters used to mean envelopes passed from hand to hand, phone calls, emails with attachments lost in someone's inbox and a lot of goodwill. This plugin does that job.
+In many parish retreats there is a moment when each attendant receives letters from the people who love them. Collecting those letters used to mean envelopes passed from hand to hand, phone calls, emails with attachments lost in someone's inbox and a lot of goodwill. This plugin does that job.
 
 Each attendant gets a private link. Whoever wants to write to them opens it, writes the letter (or attaches a photo, a PDF or a Word document) and sends it. The letter is stored encrypted, and nobody can read it on screen: the team only sees who sent it and when, and prints it when the time comes. Everything else (permissions for the team, the contact log, returning letters when someone doesn't go, cleaning up when the retreat is over) is built around that idea.
 
@@ -244,7 +244,7 @@ You can also edit many values without opening the record: click the cell, change
 
 ### Adding or editing an attendant
 
-**Add New Attendant**, at the top of the list, or **Edit** in an attendant's row, open the record. Name, surnames and date of birth are required, as are the emergency contact's first name and phone. The emergency contact is usually the person who receives the link for the letters (the attendant's wife, a parent...). The record also includes who invited them, incompatibilities, notes, the custom fields and the number of **Physical Letters Received**.
+**Add New Attendant**, at the top of the list, or **Edit** in an attendant's row, open the record. Name, surnames and date of birth are required, as are the emergency contact's first name and phone. The emergency contact is usually the person who receives the link for the letters (a close relative). The record also includes who invited them, incompatibilities, notes, the custom fields and the number of **Physical Letters Received**.
 
 ![The record of an attendant, with their details, the emergency contact, the custom fields, the number of paper letters, the link to their letters and their contact log](images/en/attendant-edit.png)
 
@@ -264,7 +264,7 @@ The most comfortable way to send it is the **Invitation Message** button: the re
 
 ### Contact log
 
-Asking for letters means a lot of phone calls: "Called his wife on Tuesday, she will send the link to his brothers", "No answer, try again on Thursday". The contact log is where the team writes that down, so nobody calls the same family twice and nobody is left without a call. Open it from the **Contact Log** column of the list or from the record.
+Asking for letters means a lot of phone calls: "Called the family on Tuesday, they will pass the link on to the others", "No answer, try again on Thursday". The contact log is where the team writes that down, so nobody calls the same family twice and nobody is left without a call. Open it from the **Contact Log** column of the list or from the record.
 
 ![The contact log of Thomas Reid, with two entries by two members of the team](images/en/contact-log.png)
 
