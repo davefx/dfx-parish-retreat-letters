@@ -4009,3 +4009,7 @@ msgstr ""
 #: includes/class-dfx-parish-retreat-letters.php
 msgid "Download the original picture"
 msgstr ""
+
+#: includes/class-admin.php
+msgid "Copy Message"
+msgstr ""

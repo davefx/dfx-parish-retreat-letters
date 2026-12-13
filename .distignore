@@ -52,6 +52,6 @@ Thumbs.db
 *.tmp
 *.swn
 
-# Documentation (optional - keep LICENSE and readme.txt)
-# Uncomment if you don't want to include these in distribution
-# /docs
+# Documentation: the user manual published on davefx.com (docs/manual/README.md).
+# The plugin ships its own short manuals in manual/.
+/docs

@@ -28,6 +28,8 @@
             <file>./tests/unit/ChangePermissionLevelTest.php</file>
             <file>./tests/unit/LetterRestRouteTest.php</file>
             <file>./tests/unit/LetterPrintTest.php</file>
+            <file>./tests/unit/AdminModalsTest.php</file>
+            <file>./tests/unit/WebsiteManualTest.php</file>
         </testsuite>
         <testsuite name="basic">
             <file>./tests/unit/BasicInfrastructureTest.php</file>

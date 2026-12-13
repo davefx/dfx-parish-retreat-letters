@@ -209,8 +209,9 @@
                 '.dfxprl-modal-dialog { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); max-width: 500px; width: 90%; }' +
                 '.dfxprl-modal-header { padding: 20px 20px 10px; border-bottom: 1px solid #ddd; position: relative; }' +
                 '.dfxprl-modal-header h3 { margin: 0; font-size: 18px; color: #d63638; }' +
-                '.dfxprl-modal-close { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; line-height: 1; cursor: pointer; color: #666; padding: 0; }' +
-                '.dfxprl-modal-close:hover { color: #000; }' +
+                // Only the cross in the corner: footer buttons that close a dialog share the class.
+                '.dfxprl-modal-close:not(.button) { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; line-height: 1; cursor: pointer; color: #666; padding: 0; }' +
+                '.dfxprl-modal-close:not(.button):hover { color: #000; }' +
                 '.dfxprl-modal-body { padding: 20px; }' +
                 '.dfxprl-warning-message { background: #fff8e5; border: 1px solid #f0b849; border-radius: 4px; padding: 15px; margin-bottom: 20px; }' +
                 '.dfxprl-warning-message p { margin: 0 0 10px; }' +
@@ -1189,7 +1190,7 @@
                                 '<div class="dfxprl-message-content" style="background: #f9f9f9; border: 1px solid #ddd; border-radius: 4px; padding: 15px; margin-bottom: 15px; white-space: pre-wrap; font-family: monospace; max-height: 400px; overflow-y: auto;"></div>' +
                             '</div>' +
                             '<div class="dfxprl-modal-footer">' +
-                                '<button class="button button-primary dfxprl-copy-message">' + 'Copy Message' + '</button>' +
+                                '<button class="button button-primary dfxprl-copy-message">' + (dfxprlAdmin.messages.copyMessage || 'Copy Message') + '</button>' +
                                 '<button class="button dfxprl-modal-close">' + (dfxprlAdmin.messages.cancelButton || 'Close') + '</button>' +
                             '</div>' +
                         '</div>' +

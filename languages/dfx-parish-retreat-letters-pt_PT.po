@@ -3668,3 +3668,7 @@ msgstr "Não foi possível preparar esta imagem para impressão. Pode transferi-
 #: includes/class-dfx-parish-retreat-letters.php
 msgid "Download the original picture"
 msgstr "Transferir a imagem original"
+
+#: includes/class-admin.php
+msgid "Copy Message"
+msgstr "Copiar mensagem"

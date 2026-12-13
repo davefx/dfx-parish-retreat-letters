@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"core": null,
+	"phpVersion": "8.3",
+	"port": 8913,
+	"plugins": [],
+	"mappings": {
+		"wp-content/plugins/dfx-parish-retreat-letters": "../../.."
+	},
+	"config": {
+		"WP_ENVIRONMENT_TYPE": "local",
+		"WP_DEBUG": false,
+		"WP_MEMORY_LIMIT": "256M",
+		"DFXPRL_ENCRYPTION_KEY": "demo-key-for-the-manual-screenshots-only-0123456789abcdef"
+	},
+	"testsEnvironment": false
+}

@@ -3668,3 +3668,7 @@ msgstr "Cette image n'a pas pu être préparée pour l'impression. Vous pouvez l
 #: includes/class-dfx-parish-retreat-letters.php
 msgid "Download the original picture"
 msgstr "Télécharger l'image originale"
+
+#: includes/class-admin.php
+msgid "Copy Message"
+msgstr "Copier le message"

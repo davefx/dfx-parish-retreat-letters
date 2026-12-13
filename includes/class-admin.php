@@ -1755,6 +1755,7 @@ class DFXPRL_Admin {
 					'urlGenerated' => __( 'Message URL generated successfully!', 'dfx-parish-retreat-letters' ),
 					'urlCopied' => __( 'URL copied to clipboard!', 'dfx-parish-retreat-letters' ),
 					'copyMessageUrl' => __( 'Copy Message URL', 'dfx-parish-retreat-letters' ),
+					'copyMessage' => __( 'Copy Message', 'dfx-parish-retreat-letters' ),
 					'copyError' => __( 'Failed to copy URL. Please copy it manually.', 'dfx-parish-retreat-letters' ),
 					'invitationMessageTitle' => __( 'Invitation Message', 'dfx-parish-retreat-letters' ),
 					'loadingMessage' => __( 'Loading message...', 'dfx-parish-retreat-letters' ),

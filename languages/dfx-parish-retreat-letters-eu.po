@@ -3668,3 +3668,7 @@ msgstr "Ezin izan da irudi hau inprimatzeko prestatu. Deskargatu eta zure ordena
 #: includes/class-dfx-parish-retreat-letters.php
 msgid "Download the original picture"
 msgstr "Deskargatu jatorrizko irudia"
+
+#: includes/class-admin.php
+msgid "Copy Message"
+msgstr "Kopiatu mezua"
